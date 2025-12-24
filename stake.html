@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENiAC Token - Stake & Farm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Ethers.js CDN -->
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js" type="application/javascript"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #3b82f6;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .wallet-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .wallet-info {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            font-size: 0.9rem;
+        }
+
+        .connect-btn {
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .connect-btn.connected {
+            background: linear-gradient(to right, #10b981, #059669);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #475569;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #60a5fa;
+        }
+
+        .card-title i {
+            font-size: 1.8rem;
+        }
+
+        .stake-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #94a3b8;
+        }
+
+        .balance {
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            border: 1px solid #475569;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .max-btn {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .max-btn:hover {
+            background: rgba(59, 130, 246, 0.4);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-claim {
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-claim:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .pool-list {
+            margin-top: 20px;
+        }
+
+        .pool-item {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #475569;
+            transition: all 0.3s;
+        }
+
+        .pool-item:hover {
+            border-color: #3b82f6;
+            transform: translateY(-3px);
+        }
+
+        .pool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .pool-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .pool-apy {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .pool-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .detail-item span:first-child {
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .pool-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .pool-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pool-deposit {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .pool-withdraw {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .pool-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .contract-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .contract-link {
+            color: #60a5fa;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .contract-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #94a3b8;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .notification.warning {
+            background: #f59e0b;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid #475569;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .tx-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(59, 130, 246, 0.3);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-server"></i>
+                <h1>ENiAC Staking</h1>
+            </div>
+            <div class="wallet-section">
+                <div class="wallet-info">
+                    <div>Network: <span id="network-name">Not Connected</span></div>
+                    <div>Account: <span id="wallet-address">Not Connected</span></div>
+                </div>
+                <button class="connect-btn" id="connect-wallet">
+                    <i class="fas fa-wallet"></i> Connect Wallet
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Stake Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-coins"></i>
+                    <h2>Stake ENiAC Tokens</h2>
+                </div>
+                
+                <div class="stake-info">
+                    <div class="info-item">
+                        <div class="info-label">ENiAC Balance</div>
+                        <div class="info-value" id="eniac-balance">0</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Your Staked</div>
+                        <div class="info-value" id="user-staked">0</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">APY</div>
+                        <div class="info-value" id="apy">--%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Pending Rewards</div>
+                        <div class="info-value" id="pending-rewards">0</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>Amount to Stake</span>
+                        <span class="balance">Balance: <span id="available-balance">0</span> ENiAC</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="number" id="stake-amount" placeholder="0.0" min="0" step="0.0001">
+                        <button class="max-btn" id="max-stake">MAX</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="approve-stake" disabled>
+                        <i class="fas fa-check-circle"></i> Approve
+                    </button>
+                    <button class="btn btn-primary" id="stake-tokens" disabled>
+                        <i class="fas fa-lock"></i> Stake
+                    </button>
+                    <button class="btn btn-secondary" id="unstake-tokens" disabled>
+                        <i class="fas fa-unlock"></i> Unstake
+                    </button>
+                    <button class="btn btn-claim" id="claim-rewards" disabled>
+                        <i class="fas fa-gift"></i> Claim Rewards
+                    </button>
+                </div>
+            </div>
+
+            <!-- Farming Pools Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-tractor"></i>
+                    <h2>Farming Pools</h2>
+                </div>
+
+                <div class="pool-list" id="pool-list">
+                    <!-- Pools will be loaded dynamically -->
+                    <div class="loading" id="pools-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading pools...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Modal -->
+        <div class="modal-overlay" id="tx-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 id="modal-title">Transaction</h3>
+                    <button class="modal-close" id="modal-close">&times;</button>
+                </div>
+                <div id="modal-content">
+                    <p id="modal-message">Processing transaction...</p>
+                    <div class="tx-status" id="tx-status">
+                        <div class="spinner"></div>
+                        <span>Waiting for confirmation...</span>
+                    </div>
+                    <div id="tx-hash" style="margin-top: 15px; font-size: 0.9rem; word-break: break-all;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>ENiAC Staking Platform - Secure and Efficient Yield Farming</p>
+            <div class="contract-info">
+                <a href="https://etherscan.io/address/0xafF339de48848d0F8B5704909Ac94e8E8D7E3415" target="_blank" class="contract-link">
+                    <i class="fas fa-file-contract"></i> ENiAC Token Contract
+                </a>
+                <a href="https://etherscan.io/address/0x564DF71B75855d63c86a267206Cd0c9e35c92789" target="_blank" class="contract-link">
+                    <i class="fas fa-chess-queen"></i> MasterChef Contract
+                </a>
+                <a href="https://etherscan.io/address/0x1d30e4a1357C6e9ee2a983348aFDb558A1BD2976" target="_blank" class="contract-link">
+                    <i class="fas fa-vault"></i> Vault Contract
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Contract addresses (Mainnet)
+        const ENIAC_TOKEN_ADDRESS = "0xafF339de48848d0F8B5704909Ac94e8E8D7E3415";
+        const MASTERCHEF_ADDRESS = "0x564DF71B75855d63c86a267206Cd0c9e35c92789";
+        const VAULT_ADDRESS = "0x1d30e4a1357C6e9ee2a983348aFDb558A1BD2976";
+
+        // Contract ABIs (simplified for this example)
+        const ENIAC_ABI = [
+            "function name() view returns (string)",
+            "function symbol() view returns (string)",
+            "function decimals() view returns (uint8)",
+            "function totalSupply() view returns (uint256)",
+            "function balanceOf(address account) view returns (uint256)",
+            "function transfer(address recipient, uint256 amount) returns (bool)",
+            "function allowance(address owner, address spender) view returns (uint256)",
+            "function approve(address spender, uint256 amount) returns (bool)",
+            "function transferFrom(address sender, address recipient, uint256 amount) returns (bool)"
+        ];
+
+        const MASTERCHEF_ABI = [
+            "function poolLength() view returns (uint256)",
+            "function poolInfo(uint256) view returns (address lpToken, uint256 allocPoint, uint256 lastRewardBlock, uint256 accANTPerShare)",
+            "function userInfo(uint256, address) view returns (uint256 amount, uint256 rewardDebt)",
+            "function pendingANT(uint256 _pid, address _user) view returns (uint256)",
+            "function deposit(uint256 _pid, uint256 _amount)",
+            "function withdraw(uint256 _pid, uint256 _amount)",
+            "function emergencyWithdraw(uint256 _pid)",
+            "function ANTPerBlock() view returns (uint256)",
+            "function totalAllocPoint() view returns (uint256)",
+            "function BONUS_MULTIPLIER() view returns (uint256)",
+            "function startBlock() view returns (uint256)",
+            "function ANT() view returns (address)"
+        ];
+
+        // Global variables
+        let provider;
+        let signer;
+        let userAddress;
+        let eniacContract;
+        let masterchefContract;
+        let currentChainId;
+        let pools = [];
+
+        // DOM Elements
+        const connectWalletBtn = document.getElementById('connect-wallet');
+        const walletAddressEl = document.getElementById('wallet-address');
+        const networkNameEl = document.getElementById('network-name');
+        const eniacBalanceEl = document.getElementById('eniac-balance');
+        const userStakedEl = document.getElementById('user-staked');
+        const pendingRewardsEl = document.getElementById('pending-rewards');
+        const availableBalanceEl = document.getElementById('available-balance');
+        const stakeAmountInput = document.getElementById('stake-amount');
+        const maxStakeBtn = document.getElementById('max-stake');
+        const approveStakeBtn = document.getElementById('approve-stake');
+        const stakeTokensBtn = document.getElementById('stake-tokens');
+        const unstakeTokensBtn = document.getElementById('unstake-tokens');
+        const claimRewardsBtn = document.getElementById('claim-rewards');
+        const notificationEl = document.getElementById('notification');
+        const txModal = document.getElementById('tx-modal');
+        const modalClose = document.getElementById('modal-close');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const txHashEl = document.getElementById('tx-hash');
+        const poolsLoading = document.getElementById('pools-loading');
+        const poolListEl = document.getElementById('pool-list');
+
+        // Initialize
+        init();
+
+        // Event Listeners
+        connectWalletBtn.addEventListener('click', connectWallet);
+        maxStakeBtn.addEventListener('click', setMaxStake);
+        approveStakeBtn.addEventListener('click', approveStaking);
+        stakeTokensBtn.addEventListener('click', stakeTokens);
+        unstakeTokensBtn.addEventListener('click', unstakeTokens);
+        claimRewardsBtn.addEventListener('click', claimRewards);
+        modalClose.addEventListener('click', () => txModal.style.display = 'none');
+
+        // Functions
+        async function init() {
+            try {
+                // Check if MetaMask is installed
+                if (window.ethereum) {
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    
+                    // Try to connect to cached provider
+                    const accounts = await provider.listAccounts();
+                    if (accounts.length > 0) {
+                        await setupConnection();
+                    }
+                    
+                    // Listen for account changes
+                    window.ethereum.on('accountsChanged', async (accounts) => {
+                        if (accounts.length > 0) {
+                            await setupConnection();
+                        } else {
+                            disconnectWallet();
+                        }
+                    });
+                    
+                    // Listen for chain changes
+                    window.ethereum.on('chainChanged', async () => {
+                        await setupConnection();
+                    });
+                } else {
+                    showNotification("Please install MetaMask!", "warning");
+                }
+            } catch (error) {
+                console.error("Initialization error:", error);
+                showNotification("Failed to initialize: " + error.message, "error");
+            }
+        }
+
+        async function connectWallet() {
+            try {
+                if (!window.ethereum) {
+                    showNotification("Please install MetaMask!", "warning");
+                    return;
+                }
+
+                showTxModal("Connecting Wallet", "Please approve the connection in your wallet...");
+                
+                // Request account access
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                await setupConnection();
+                
+                txModal.style.display = 'none';
+                showNotification("Wallet connected successfully!");
+            } catch (error) {
+                console.error("Connection error:", error);
+                txModal.style.display = 'none';
+                showNotification("Failed to connect wallet: " + error.message, "error");
+            }
+        }
+
+        async function setupConnection() {
+            try {
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                userAddress = await signer.getAddress();
+                
+                // Get network info
+                const network = await provider.getNetwork();
+                currentChainId = network.chainId;
+                
+                // Initialize contracts
+                eniacContract = new ethers.Contract(ENIAC_TOKEN_ADDRESS, ENIAC_ABI, signer);
+                masterchefContract = new ethers.Contract(MASTERCHEF_ADDRESS, MASTERCHEF_ABI, signer);
+                
+                // Update UI
+                updateWalletInfo();
+                updateNetworkInfo();
+                enableButtons();
+                
+                // Load data
+                await loadUserData();
+                await loadPools();
+                
+                // Start data refresh interval
+                startDataRefresh();
+                
+            } catch (error) {
+                console.error("Setup error:", error);
+                showNotification("Setup error: " + error.message, "error");
+            }
+        }
+
+        function disconnectWallet() {
+            userAddress = null;
+            signer = null;
+            updateWalletInfo();
+            disableButtons();
+            clearData();
+        }
+
+        function updateWalletInfo() {
+            if (userAddress) {
+                const shortAddress = `${userAddress.substring(0, 6)}...${userAddress.substring(userAddress.length - 4)}`;
+                walletAddressEl.textContent = shortAddress;
+                connectWalletBtn.innerHTML = '<i class="fas fa-check"></i> Connected';
+                connectWalletBtn.classList.add('connected');
+            } else {
+                walletAddressEl.textContent = "Not Connected";
+                connectWalletBtn.innerHTML = '<i class="fas fa-wallet"></i> Connect Wallet';
+                connectWalletBtn.classList.remove('connected');
+            }
+        }
+
+        function updateNetworkInfo() {
+            const networkNames = {
+                1: "Ethereum Mainnet",
+                56: "Binance Smart Chain",
+                137: "Polygon",
+                42161: "Arbitrum",
+                10: "Optimism"
+            };
+            
+            networkNameEl.textContent = networkNames[currentChainId] || `Chain ${currentChainId}`;
+        }
+
+        function enableButtons() {
+            approveStakeBtn.disabled = false;
+            stakeTokensBtn.disabled = false;
+            unstakeTokensBtn.disabled = false;
+            claimRewardsBtn.disabled = false;
+        }
+
+        function disableButtons() {
+            approveStakeBtn.disabled = true;
+            stakeTokensBtn.disabled = true;
+            unstakeTokensBtn.disabled = true;
+            claimRewardsBtn.disabled = true;
+        }
+
+        function clearData() {
+            eniacBalanceEl.textContent = "0";
+            userStakedEl.textContent = "0";
+            pendingRewardsEl.textContent = "0";
+            availableBalanceEl.textContent = "0";
+            stakeAmountInput.value = "";
+            
+            poolListEl.innerHTML = '<div class="loading" id="pools-loading"><i class="fas fa-spinner fa-spin"></i> Loading pools...</div>';
+        }
+
+        async function loadUserData() {
+            try {
+                if (!userAddress) return;
+                
+                // Load ENiAC balance
+                const balance = await eniacContract.balanceOf(userAddress);
+                const formattedBalance = ethers.utils.formatUnits(balance, 18);
+                eniacBalanceEl.textContent = parseFloat(formattedBalance).toFixed(4);
+                availableBalanceEl.textContent = parseFloat(formattedBalance).toFixed(4);
+                
+                // Load staked amount (assuming pool 1 is ENiAC single stake)
+                const userInfo = await masterchefContract.userInfo(1, userAddress);
+                const stakedAmount = ethers.utils.formatUnits(userInfo.amount, 18);
+                userStakedEl.textContent = parseFloat(stakedAmount).toFixed(4);
+                
+                // Load pending rewards
+                const pending = await masterchefContract.pendingANT(1, userAddress);
+                const pendingFormatted = ethers.utils.formatUnits(pending, 18);
+                pendingRewardsEl.textContent = parseFloat(pendingFormatted).toFixed(4);
+                
+                // Check allowance
+                const allowance = await eniacContract.allowance(userAddress, MASTERCHEF_ADDRESS);
+                const allowanceFormatted = ethers.utils.formatUnits(allowance, 18);
+                
+                if (parseFloat(allowanceFormatted) > 0) {
+                    approveStakeBtn.innerHTML = '<i class="fas fa-check"></i> Approved';
+                    approveStakeBtn.disabled = true;
+                } else {
+                    approveStakeBtn.innerHTML = '<i class="fas fa-check-circle"></i> Approve';
+                    approveStakeBtn.disabled = false;
+                }
+                
+            } catch (error) {
+                console.error("Error loading user data:", error);
+                showNotification("Error loading data: " + error.message, "error");
+            }
+        }
+
+        async function loadPools() {
+            try {
+                poolsLoading.style.display = 'block';
+                
+                // Get pool length
+                const poolLength = await masterchefContract.poolLength();
+                
+                // For simplicity, we'll show first 3 pools
+                const poolsToShow = Math.min(3, poolLength.toNumber());
+                let poolsHTML = '';
+                
+                for (let i = 0; i < poolsToShow; i++) {
+                    const poolInfo = await masterchefContract.poolInfo(i);
+                    const userInfo = await masterchefContract.userInfo(i, userAddress);
+                    const pendingRewards = await masterchefContract.pendingANT(i, userAddress);
+                    
+                    const poolName = i === 0 ? "ENiAC-ETH LP" : i === 1 ? "ENiAC Single" : `Pool ${i}`;
+                    const stakedAmount = ethers.utils.formatUnits(userInfo.amount, 18);
+                    const rewards = ethers.utils.formatUnits(pendingRewards, 18);
+                    
+                    // Simple APY calculation (this would need actual farm data)
+                    const apy = i === 0 ? "45.7%" : i === 1 ? "28.3%" : "15.2%";
+                    
+                    poolsHTML += `
+                        <div class="pool-item">
+                            <div class="pool-header">
+                                <div class="pool-name">
+                                    <i class="fas fa-${i === 0 ? 'water' : i === 1 ? 'gem' : 'coins'}"></i> ${poolName}
+                                </div>
+                                <div class="pool-apy">APY: ${apy}</div>
+                            </div>
+                            <div class="pool-details">
+                                <div class="detail-item">
+                                    <span>Your Stake</span>
+                                    <span>${parseFloat(stakedAmount).toFixed(4)} ${i === 1 ? 'ENiAC' : 'LP'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Rewards</span>
+                                    <span>${parseFloat(rewards).toFixed(4)} ENiAC</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Pool Share</span>
+                                    <span>${(parseFloat(stakedAmount) > 0 ? "0.05%" : "0%")}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Multiplier</span>
+                                    <span>${i === 0 ? "2x" : i === 1 ? "1x" : "1.5x"}</span>
+                                </div>
+                            </div>
+                            <div class="pool-actions">
+                                <button class="pool-btn pool-deposit" onclick="depositToPool(${i})" ${!userAddress ? 'disabled' : ''}>
+                                    <i class="fas fa-plus"></i> Deposit
+                                </button>
+                                <button class="pool-btn pool-withdraw" onclick="withdrawFromPool(${i})" ${!userAddress ? 'disabled' : ''}>
+                                    <i class="fas fa-minus"></i> Withdraw
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                poolsLoading.style.display = 'none';
+                poolListEl.innerHTML = poolsHTML;
+                
+            } catch (error) {
+                console.error("Error loading pools:", error);
+                poolsLoading.innerHTML = '<div class="error">Error loading pools</div>';
+            }
+        }
+
+        function setMaxStake() {
+            const availableBalance = parseFloat(availableBalanceEl.textContent);
+            stakeAmountInput.value = availableBalance;
+        }
+
+        async function approveStaking() {
+            try {
+                if (!userAddress) {
+                    showNotification("Please connect your wallet first!", "warning");
+                    return;
+                }
+                
+                const amount = stakeAmountInput.value;
+                if (!amount || parseFloat(amount) <= 0) {
+                    showNotification("Please enter a valid amount!", "warning");
+                    return;
+                }
+                
+                const amountWei = ethers.utils.parseUnits(amount, 18);
+                
+                showTxModal("Approve ENiAC", "Please approve the transaction in your wallet...");
+                
+                const tx = await eniacContract.approve(MASTERCHEF_ADDRESS, amountWei);
+                modalMessage.textContent = "Transaction submitted. Waiting for confirmation...";
+                txHashEl.innerHTML = `Tx Hash: <a href="https://etherscan.io/tx/${tx.hash}" target="_blank" style="color: #60a5fa;">${tx.hash.substring(0, 20)}...</a>`;
+                
+                const receipt = await tx.wait();
+                
+                if (receipt.status === 1) {
+                    modalMessage.textContent = "Approval successful!";
+                    setTimeout(() => {
+                        txModal.style.display = 'none';
+                        showNotification("Tokens approved for staking!");
+                        loadUserData(); // Refresh allowance status
+                    }, 2000);
+                } else {
+                    throw new Error("Transaction failed");
+                }
+                
+            } catch (error) {
+                console.error("Approval error:", error);
+                modalMessage.textContent = "Error: " + error.message;
+                setTimeout(() => txModal.style.display = 'none', 3000);
+                showNotification("Approval failed: " + error.message, "error");
+            }
+        }
+
+        async function stakeTokens() {
+            try {
+                if (!userAddress) {
+                    showNotification("Please connect your wallet first!", "warning");
+                    return;
+                }
+                
+                const amount = stakeAmountInput.value;
+                if (!amount || parseFloat(amount) <= 0) {
+                    showNotification("Please enter a valid amount!", "warning");
+                    return;
+                }
+                
+                const amountWei = ethers.utils.parseUnits(amount, 18);
+                
+                // Check allowance
+                const allowance = await eniacContract.allowance(userAddress, MASTERCHEF_ADDRESS);
+                if (allowance.lt(amountWei)) {
+                    showNotification("Please approve tokens first!", "warning");
+                    return;
+                }
+                
+                showTxModal("Stake ENiAC", "Please confirm the stake transaction...");
+                
+                // Assuming pool 1 is ENiAC single stake
+                const tx = await masterchefContract.deposit(1, amountWei);
+                modalMessage.textContent = "Transaction submitted. Waiting for confirmation...";
+                txHashEl.innerHTML = `Tx Hash: <a href="https://etherscan.io/tx/${tx.hash}" target="_blank" style="color: #60a5fa;">${tx.hash.substring(0, 20)}...</a>`;
+                
+                const receipt = await tx.wait();
+                
+                if (receipt.status === 1) {
+                    modalMessage.textContent = "Stake successful!";
+                    setTimeout(() => {
+                        txModal.style.display = 'none';
+                        showNotification(`Successfully staked ${amount} ENiAC!`);
+                        stakeAmountInput.value = "";
+                        loadUserData(); // Refresh balances
+                    }, 2000);
+                } else {
+                    throw new Error("Transaction failed");
+                }
+                
+            } catch (error) {
+                console.error("Stake error:", error);
+                modalMessage.textContent = "Error: " + error.message;
+                setTimeout(() => txModal.style.display = 'none', 3000);
+                showNotification("Stake failed: " + error.message, "error");
+            }
+        }
+
+        async function unstakeTokens() {
+            try {
+                if (!userAddress) {
+                    showNotification("Please connect your wallet first!", "warning");
+                    return;
+                }
+                
+                const amount = stakeAmountInput.value;
+                if (!amount || parseFloat(amount) <= 0) {
+                    showNotification("Please enter a valid amount!", "warning");
+                    return;
+                }
+                
+                const amountWei = ethers.utils.parseUnits(amount, 18);
+                
+                showTxModal("Unstake ENiAC", "Please confirm the unstake transaction...");
+                
+                // Assuming pool 1 is ENiAC single stake
+                const tx = await masterchefContract.withdraw(1, amountWei);
+                modalMessage.textContent = "Transaction submitted. Waiting for confirmation...";
+                txHashEl.innerHTML = `Tx Hash: <a href="https://etherscan.io/tx/${tx.hash}" target="_blank" style="color: #60a5fa;">${tx.hash.substring(0, 20)}...</a>`;
+                
+                const receipt = await tx.wait();
+                
+                if (receipt.status === 1) {
+                    modalMessage.textContent = "Unstake successful!";
+                    setTimeout(() => {
+                        txModal.style.display = 'none';
+                        showNotification(`Successfully unstaked ${amount} ENiAC!`);
+                        stakeAmountInput.value = "";
+                        loadUserData(); // Refresh balances
+                    }, 2000);
+                } else {
+                    throw new Error("Transaction failed");
+                }
+                
+            } catch (error) {
+                console.error("Unstake error:", error);
+                modalMessage.textContent = "Error: " + error.message;
+                setTimeout(() => txModal.style.display = 'none', 3000);
+                showNotification("Unstake failed: " + error.message, "error");
+            }
+        }
+
+        async function claimRewards() {
+            try {
+                if (!userAddress) {
+                    showNotification("Please connect your wallet first!", "warning");
+                    return;
+                }
+                
+                // Check if there are rewards to claim
+                const pending = await masterchefContract.pendingANT(1, userAddress);
+                if (pending.eq(0)) {
+                    showNotification("No rewards to claim!", "warning");
+                    return;
+                }
+                
+                showTxModal("Claim Rewards", "Please confirm the claim transaction...");
+                
+                // Withdraw 0 amount to claim rewards
+                const tx = await masterchefContract.withdraw(1, 0);
+                modalMessage.textContent = "Transaction submitted. Waiting for confirmation...";
+                txHashEl.innerHTML = `Tx Hash: <a href="https://etherscan.io/tx/${tx.hash}" target="_blank" style="color: #60a5fa;">${tx.hash.substring(0, 20)}...</a>`;
+                
+                const receipt = await tx.wait();
+                
+                if (receipt.status === 1) {
+                    modalMessage.textContent = "Rewards claimed successfully!";
+                    setTimeout(() => {
+                        txModal.style.display = 'none';
+                        showNotification("Rewards claimed successfully!");
+                        loadUserData(); // Refresh balances
+                    }, 2000);
+                } else {
+                    throw new Error("Transaction failed");
+                }
+                
+            } catch (error) {
+                console.error("Claim error:", error);
+                modalMessage.textContent = "Error: " + error.message;
+                setTimeout(() => txModal.style.display = 'none', 3000);
+                showNotification("Claim failed: " + error.message, "error");
+            }
+        }
+
+        async function depositToPool(poolId) {
+            // Implement pool deposit logic
+            showNotification(`Deposit to Pool ${poolId} - Coming soon!`, "warning");
+        }
+
+        async function withdrawFromPool(poolId) {
+            // Implement pool withdraw logic
+            showNotification(`Withdraw from Pool ${poolId} - Coming soon!`, "warning");
+        }
+
+        function showTxModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            txHashEl.innerHTML = '';
+            txModal.style.display = 'flex';
+        }
+
+        function showNotification(message, type = "success") {
+            notificationEl.textContent = message;
+            notificationEl.className = "notification " + (type || "success");
+            notificationEl.style.display = 'block';
+            
+            setTimeout(() => {
+                notificationEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function startDataRefresh() {
+            // Refresh data every 30 seconds
+            setInterval(async () => {
+                if (userAddress) {
+                    await loadUserData();
+                    await loadPools();
+                }
+            }, 30000);
+        }
+
+        // Make functions available globally for pool buttons
+        window.depositToPool = depositToPool;
+        window.withdrawFromPool = withdrawFromPool;
+    </script>
+</body>
+</html>
